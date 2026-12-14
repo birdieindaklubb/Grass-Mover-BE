@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.grassmoverbe.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["BlockStateBaseMixin", "MinecraftMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

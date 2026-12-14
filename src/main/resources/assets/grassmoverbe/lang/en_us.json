@@ -1,0 +1,22 @@
+{
+  "key.category.grassmoverbe.controls": "GrassMoverBE",
+  "key.grassmoverbe.direction": "Cycle offset direction",
+  "key.grassmoverbe.reset": "Reset foliage offsets",
+  "key.grassmoverbe.export": "Export foliage offsets",
+  "key.grassmoverbe.import": "Import foliage offsets",
+  "key.grassmoverbe.reload": "Reload offset file settings",
+  "key.grassmoverbe.preview": "Toggle Bedrock offset preview",
+  "message.grassmoverbe.direction": "Offset direction: %s",
+  "message.grassmoverbe.face": "Clicked face",
+  "message.grassmoverbe.fixed_y": "Bedrock keeps this block's Y offset fixed.",
+  "message.grassmoverbe.position": "Offset steps X %s, Y %s, Z %s",
+  "message.grassmoverbe.drop": "Grass model drop: %s px",
+  "message.grassmoverbe.drop_auto": "Automatic Bedrock grass drop: %s px",
+  "message.grassmoverbe.preview_on": "Bedrock preview on. Press %s to resume editing.",
+  "message.grassmoverbe.preview_off": "Bedrock preview off. Manual offsets restored.",
+  "message.grassmoverbe.reset": "Cleared %s foliage offsets in this dimension.",
+  "message.grassmoverbe.export": "Exported %s offsets to %s",
+  "message.grassmoverbe.import": "Loaded %s offsets from %s",
+  "message.grassmoverbe.reload": "Reloaded GrassMoverBE file settings.",
+  "message.grassmoverbe.failed": "GrassMoverBE: %s"
+}
