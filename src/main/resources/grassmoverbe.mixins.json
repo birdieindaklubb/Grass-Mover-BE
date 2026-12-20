@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "dev.grassmoverbe.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["BlockStateBaseMixin", "MinecraftMixin"],
+  "client": ["BlockModelShaperMixin", "BlockStateBaseMixin", "CommandSuggestionsMixin", "MinecraftMixin", "SpriteSourcesMixin"],
   "injectors": {
     "defaultRequire": 1
   }

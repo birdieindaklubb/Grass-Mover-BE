@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class OffsetSession {
     private static volatile OffsetSession active;
+    private static volatile OffsetVersionRange versionRange = OffsetVersionRange.CURRENT;
 
     final ClientLevel level;
     private final IntegratedServer server;
@@ -24,6 +25,18 @@ public final class OffsetSession {
 
     static void setActive(OffsetSession session) {
         active = session;
+    }
+
+    public static OffsetVersionRange versionRange() {
+        return versionRange;
+    }
+
+    static boolean setVersionRange(OffsetVersionRange range) {
+        if (range == versionRange) {
+            return false;
+        }
+        versionRange = range;
+        return true;
     }
 
     static OffsetSession current() {
@@ -51,12 +64,12 @@ public final class OffsetSession {
         return null;
     }
 
-    public OffsetSteps steps(FoliageProfile profile, BlockState state, BlockPos pos) {
+    public OffsetSteps steps(FoliageProfile profile, BlockState state, BlockPos pos, OffsetGrid grid, OffsetVersionRange range) {
+        BlockPos anchor = profile.anchor(state, pos);
         if (edits.preview) {
-            return BedrockOffsets.at(pos);
+            return grid.sample(anchor, range);
         }
-        OffsetSteps middle = profile.hasGrassMeshDrop() ? OffsetSteps.GRASS_MIDDLE : OffsetSteps.MIDDLE;
-        return edits.steps.getOrDefault(profile.anchor(state, pos), middle);
+        return edits.steps.getOrDefault(anchor, grid.middle());
     }
 
     static final class Edits {

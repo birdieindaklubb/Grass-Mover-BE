@@ -1,8 +1,10 @@
 package dev.grassmoverbe.mixin;
 
 import dev.grassmoverbe.FoliageProfile;
+import dev.grassmoverbe.OffsetGrid;
 import dev.grassmoverbe.OffsetSession;
 import dev.grassmoverbe.OffsetSteps;
+import dev.grassmoverbe.OffsetVersionRange;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -42,7 +44,9 @@ abstract class BlockStateBaseMixin {
         FoliageProfile profile = grassMoverBE$profile();
         if (profile != FoliageProfile.VANILLA) {
             BlockState state = asState();
-            callback.setReturnValue(profile.modelOffset(state, pos, session.steps(profile, state, pos)));
+            OffsetVersionRange range = OffsetSession.versionRange();
+            OffsetGrid grid = profile.grid(range);
+            callback.setReturnValue(profile.modelOffset(state, pos, session.steps(profile, state, pos, grid, range), grid));
         }
     }
 
@@ -64,7 +68,9 @@ abstract class BlockStateBaseMixin {
         FoliageProfile profile = grassMoverBE$profile();
         if (profile != FoliageProfile.VANILLA) {
             BlockState state = asState();
-            VoxelShape shape = profile.selectionShape(state, session.steps(profile, state, pos));
+            OffsetVersionRange range = OffsetSession.versionRange();
+            OffsetGrid grid = profile.grid(range);
+            VoxelShape shape = profile.selectionShape(state, session.steps(profile, state, pos, grid, range), grid);
             if (shape != null) {
                 callback.setReturnValue(shape);
             }
@@ -101,8 +107,10 @@ abstract class BlockStateBaseMixin {
         FoliageProfile profile = grassMoverBE$profile();
         if (profile.hasSolidCollision()) {
             BlockState state = asState();
-            OffsetSteps steps = session.steps(profile, state, pos);
-            callback.setReturnValue(profile.collisionShape(state, steps));
+            OffsetVersionRange range = OffsetSession.versionRange();
+            OffsetGrid grid = profile.grid(range);
+            OffsetSteps steps = session.steps(profile, state, pos, grid, range);
+            callback.setReturnValue(profile.collisionShape(state, steps, grid));
         }
     }
 }

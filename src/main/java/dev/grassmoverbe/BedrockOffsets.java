@@ -14,7 +14,15 @@ public final class BedrockOffsets {
     }
 
     public static OffsetSteps at(BlockPos pos) {
-        long seed = (long) pos.getX() * 3129871L ^ (long) pos.getZ() * 116129781L;
+        return at(pos, false);
+    }
+
+    static OffsetSteps at(BlockPos pos, boolean wrapX) {
+        long xProduct = (long) pos.getX() * 3129871L;
+        if (wrapX) {
+            xProduct = (int) xProduct;
+        }
+        long seed = xProduct ^ (long) pos.getZ() * 116129781L;
         seed = (int) (seed * (seed * 42317861L + 11L) >>> 16);
         seed ^= SILVER_RATIO;
 
@@ -37,6 +45,30 @@ public final class BedrockOffsets {
         return new OffsetSteps(x, y, index(low, high), OffsetSteps.AUTO_DROP);
     }
 
+    static OffsetSteps legacyAt(BlockPos pos, boolean includeY) {
+        int hash = legacyHash(pos, includeY);
+        return new OffsetSteps(hash >>> 16 & 15, hash >>> 20 & 15, hash >>> 24 & 15, OffsetSteps.AUTO_DROP);
+    }
+
+    static OffsetSteps legacyBamboo(BlockPos pos) {
+        int hash = legacyHash(pos, false);
+        return new OffsetSteps(Integer.remainderUnsigned(hash, 12), 7, (hash >>> 8) % 12, OffsetSteps.AUTO_DROP);
+    }
+
+    static OffsetSteps legacyDripstone(BlockPos pos) {
+        int hash = legacyHash(pos, false);
+        return new OffsetSteps(hash & 15, 7, hash >>> 8 & 15, OffsetSteps.AUTO_DROP);
+    }
+
+    private static int legacyHash(BlockPos pos, boolean includeY) {
+        // Both products and the quadratic expression wrap at 32 bits.
+        int hash = (pos.getX() * 3129871) ^ (pos.getZ() * 116129781);
+        if (includeY) {
+            hash ^= pos.getY();
+        }
+        return hash * (hash * 42317861 + 11);
+    }
+
     public static Vec3 base(OffsetSteps steps, float horizontalRange, float verticalRange) {
         return new Vec3(
             axis(steps.x(), -horizontalRange, horizontalRange),
@@ -46,9 +78,16 @@ public final class BedrockOffsets {
     }
 
     public static int grassDrop(BlockPos pos, Vec3 offset) {
+        return grassDrop(pos, offset, false);
+    }
+
+    static int grassDrop(BlockPos pos, Vec3 offset, boolean legacyLinear) {
         int x = (int) Math.floor((float) pos.getX() + (float) offset.x);
         int y = (int) Math.floor((float) pos.getY() + (float) offset.y);
         int z = (int) Math.floor((float) pos.getZ() + (float) offset.z);
+        if (legacyLinear) {
+            return (z - 2 * x - y) & 3;
+        }
 
         long xHash = hashCoordinate(x) + Integer.toUnsignedLong(POSITION_HASH_SALT);
         int xyHash = (int) (xHash ^ ((xHash >>> 2) + hashCoordinate(y) + POSITION_HASH_SALT));
@@ -78,7 +117,7 @@ public final class BedrockOffsets {
     private static long hashCoordinate(int coordinate) {
         long hash = FNV_BASIS;
         for (int shift = 0; shift < 32; shift += 8) {
-            hash = (hash ^ Integer.toUnsignedLong(coordinate >>> shift)) * FNV_PRIME;
+            hash = (hash ^ ((coordinate >>> shift) & 0xFF)) * FNV_PRIME;
         }
         return hash;
     }

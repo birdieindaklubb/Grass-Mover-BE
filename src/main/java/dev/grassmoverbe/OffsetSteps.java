@@ -15,11 +15,17 @@ public record OffsetSteps(int x, int y, int z, int drop) {
     }
 
     public OffsetSteps move(Direction direction) {
+        return move(direction, 0, COUNT - 1);
+    }
+
+    OffsetSteps move(Direction direction, int horizontalMin, int horizontalMax) {
         int step = direction.getAxisDirection().getStep();
+        int currentX = Math.clamp(x, horizontalMin, horizontalMax);
+        int currentZ = Math.clamp(z, horizontalMin, horizontalMax);
         return switch (direction.getAxis()) {
-            case X -> new OffsetSteps(wrap(x + step), y, z, drop);
-            case Y -> new OffsetSteps(x, wrap(y + step), z, drop);
-            case Z -> new OffsetSteps(x, y, wrap(z + step), drop);
+            case X -> new OffsetSteps(moveIndex(currentX, step, horizontalMin, horizontalMax), y, currentZ, drop);
+            case Y -> new OffsetSteps(currentX, Math.floorMod(y + step, COUNT), currentZ, drop);
+            case Z -> new OffsetSteps(currentX, y, moveIndex(currentZ, step, horizontalMin, horizontalMax), drop);
         };
     }
 
@@ -35,7 +41,7 @@ public record OffsetSteps(int x, int y, int z, int drop) {
         return value >= 0 && value < COUNT;
     }
 
-    private static int wrap(int value) {
-        return Math.floorMod(value, COUNT);
+    private static int moveIndex(int index, int step, int min, int max) {
+        return min + Math.floorMod(index + step - min, max - min + 1);
     }
 }

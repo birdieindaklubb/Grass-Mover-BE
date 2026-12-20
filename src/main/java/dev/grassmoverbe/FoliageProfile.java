@@ -99,17 +99,37 @@ public enum FoliageProfile {
             ? pos.below() : pos;
     }
 
-    public int grassDrop(BlockPos pos, OffsetSteps steps) {
-        return steps.drop() == OffsetSteps.AUTO_DROP ? BedrockOffsets.grassDrop(pos, baseOffset(steps)) : steps.drop();
+    public OffsetGrid grid(OffsetVersionRange range) {
+        if (this == SHORT_GRASS) {
+            return range.shortGrassGrid();
+        }
+        if (range.isModern()) {
+            return switch (this) {
+                case SHORT_DRY_GRASS, TALL_DRY_GRASS -> OffsetGrid.MODERN_GRASS;
+                case SPIKE -> OffsetGrid.MODERN_SPIKE;
+                default -> OffsetGrid.MODERN_XZ;
+            };
+        }
+        return switch (this) {
+            case SHORT_DRY_GRASS, TALL_DRY_GRASS -> OffsetGrid.MODERN_GRASS;
+            case FLOWER -> OffsetGrid.LEGACY_FLOWER;
+            case DOUBLE_PLANT -> OffsetGrid.LEGACY_DOUBLE_PLANT;
+            case BAMBOO, BAMBOO_SAPLING -> OffsetGrid.LEGACY_BAMBOO;
+            case SPIKE -> OffsetGrid.LEGACY_SPIKE;
+            case CORAL, HANGING_ROOTS, NETHER_SPROUTS -> OffsetGrid.LEGACY_ROOTS_AND_CORAL;
+            case CORAL_FAN -> OffsetGrid.LEGACY_CORAL_FAN;
+            case PROPAGULE -> OffsetGrid.LEGACY_PROPAGULE;
+            default -> OffsetGrid.MODERN_XZ;
+        };
     }
 
-    public Vec3 modelOffset(BlockState state, BlockPos pos, OffsetSteps steps) {
+    public Vec3 modelOffset(BlockState state, BlockPos pos, OffsetSteps steps, OffsetGrid grid) {
         if (this == CORAL || this == SMALL_DRIPLEAF || this == SEAGRASS) {
             return Vec3.ZERO;
         }
-        Vec3 offset = baseOffset(steps);
-        if (hasGrassMeshDrop()) {
-            return offset.add(0, -grassDrop(pos, steps) / 16.0, 0);
+        Vec3 offset = grid.offset(steps);
+        if (grid.hasGrassMeshDrop()) {
+            return offset.add(0, -grid.grassDrop(pos, steps) / 16.0, 0);
         }
         if (this == BAMBOO) {
             double halfThickness = isThickBamboo(state) ? 0.09375 : 0.0625;
@@ -118,7 +138,7 @@ public enum FoliageProfile {
         return offset;
     }
 
-    public VoxelShape selectionShape(BlockState state, OffsetSteps steps) {
+    public VoxelShape selectionShape(BlockState state, OffsetSteps steps, OffsetGrid grid) {
         if (this == SMALL_DRIPLEAF) {
             return Shapes.block();
         }
@@ -131,28 +151,20 @@ public enum FoliageProfile {
                 ? state.getValue(BlockStateProperties.AGE_4) : 4];
             default -> outline;
         };
-        return box == null || this == SEAGRASS ? box : box.move(baseOffset(steps));
+        return box == null || this == SEAGRASS ? box : box.move(grid.offset(steps));
     }
 
-    public VoxelShape collisionShape(BlockState state, OffsetSteps steps) {
+    public VoxelShape collisionShape(BlockState state, OffsetSteps steps, OffsetGrid grid) {
         // These two blocks have solid Bedrock shapes. The other targets keep their vanilla empty collision.
         return switch (this) {
-            case BAMBOO -> bambooBox(state).move(baseOffset(steps));
-            case SPIKE -> spikeBox(state).move(baseOffset(steps));
+            case BAMBOO -> bambooBox(state).move(grid.offset(steps));
+            case SPIKE -> spikeBox(state).move(grid.offset(steps));
             default -> null;
         };
     }
 
     public boolean hasSolidCollision() {
         return this == BAMBOO || this == SPIKE;
-    }
-
-    private Vec3 baseOffset(OffsetSteps steps) {
-        return BedrockOffsets.base(steps, this == SPIKE ? 0.125f : 0.25f, hasGrassMeshDrop() ? 0.2f : 0);
-    }
-
-    public boolean hasGrassMeshDrop() {
-        return this == SHORT_GRASS || this == SHORT_DRY_GRASS || this == TALL_DRY_GRASS;
     }
 
     private static VoxelShape bambooBox(BlockState state) {

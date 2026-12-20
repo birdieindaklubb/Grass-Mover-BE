@@ -3,7 +3,7 @@
   "id": "grassmoverbe",
   "version": "${version}",
   "name": "GrassMoverBE",
-  "description": "Manually edit foliage on the Bedrock Preview offset grid in Java 1.21.10.",
+  "description": "Manually edit foliage using Bedrock offset version ranges in Java 1.21.10.",
   "environment": "client",
   "entrypoints": {
     "client": ["dev.grassmoverbe.GrassMoverBEClient"]
@@ -15,8 +15,10 @@
   },
   "depends": {
     "fabricloader": ">=0.17.3",
+    "fabric-command-api-v2": "*",
     "fabric-key-binding-api-v1": "*",
     "fabric-lifecycle-events-v1": "*",
+    "fabric-resource-loader-v0": "*",
     "minecraft": "1.21.10",
     "java": ">=21"
   }

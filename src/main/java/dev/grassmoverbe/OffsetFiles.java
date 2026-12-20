@@ -109,9 +109,12 @@ record OffsetFiles(Path gameDirectory, Path exportDirectory, Path importFile) {
                     if (fields.length != 6 && fields.length != 7) {
                         throw new IllegalArgumentException("Expected 6 or 7 integers.");
                     }
-                    BlockPos pos = new BlockPos(integer(fields, 0), integer(fields, 1), integer(fields, 2));
-                    int drop = fields.length == 7 ? integer(fields, 6) : OffsetSteps.AUTO_DROP;
-                    result.put(pos, new OffsetSteps(integer(fields, 3), integer(fields, 4), integer(fields, 5), drop));
+                    BlockPos pos = new BlockPos(Integer.parseInt(fields[0]), Integer.parseInt(fields[1]),
+                        Integer.parseInt(fields[2]));
+                    int drop = fields.length == 7 ? Integer.parseInt(fields[6]) : OffsetSteps.AUTO_DROP;
+                    OffsetSteps steps = new OffsetSteps(Integer.parseInt(fields[3]), Integer.parseInt(fields[4]),
+                        Integer.parseInt(fields[5]), drop);
+                    result.put(pos, steps);
                 } catch (IllegalArgumentException failure) {
                     throw new IOException(file.getFileName() + " line " + row + ". " + failure.getMessage(), failure);
                 }
@@ -123,9 +126,5 @@ record OffsetFiles(Path gameDirectory, Path exportDirectory, Path importFile) {
     private static boolean isExport(Path path) {
         String filename = path.getFileName().toString();
         return filename.startsWith("offsets-") && filename.endsWith(".txt");
-    }
-
-    private static int integer(String[] fields, int index) {
-        return Integer.parseInt(fields[index]);
     }
 }

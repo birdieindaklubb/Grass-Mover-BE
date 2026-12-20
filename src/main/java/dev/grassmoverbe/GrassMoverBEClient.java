@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
@@ -54,6 +56,29 @@ public final class GrassMoverBEClient implements ClientModInitializer {
         reload = bind(category, "reload", GLFW.GLFW_KEY_P);
         preview = bind(category, "preview", GLFW.GLFW_KEY_B);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        registerVersionCommand();
+    }
+
+    private static void registerVersionCommand() {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            var versionRange = ClientCommandManager.literal("versionrange").executes(context -> {
+                context.getSource().sendFeedback(Component.translatable(MESSAGE + "versionrange_current",
+                    OffsetSession.versionRange().commandName()));
+                return 1;
+            });
+            for (OffsetVersionRange range : OffsetVersionRange.values()) {
+                versionRange.then(ClientCommandManager.literal(range.commandName()).executes(context -> {
+                    Minecraft client = context.getSource().getClient();
+                    if (OffsetSession.setVersionRange(range) && client.level != null) {
+                        client.levelRenderer.allChanged();
+                    }
+                    context.getSource().sendFeedback(Component.translatable(MESSAGE + "versionrange_set",
+                        range.commandName()));
+                    return 1;
+                }));
+            }
+            dispatcher.register(ClientCommandManager.literal("offset").then(versionRange));
+        });
     }
 
     private void tick(Minecraft client) {
@@ -108,21 +133,23 @@ public final class GrassMoverBEClient implements ClientModInitializer {
 
         Direction lock = DIRECTIONS[directionIndex];
         Direction move = lock == null ? hit.getDirection() : lock;
-        OffsetSteps steps = current.steps(profile, state, pos);
-        boolean hasVerticalOffset = profile.hasGrassMeshDrop();
-        if (hasVerticalOffset && client.hasShiftDown()) {
+        OffsetVersionRange range = OffsetSession.versionRange();
+        OffsetGrid grid = profile.grid(range);
+        OffsetSteps steps = current.steps(profile, state, pos, grid, range);
+        boolean hasVerticalOffset = grid.hasVerticalOffset();
+        if (grid.hasGrassMeshDrop() && client.hasShiftDown()) {
             if (move.getAxis().isVertical()) {
-                steps = steps.moveDrop(move, profile.grassDrop(pos, steps));
+                steps = steps.moveDrop(move, grid.grassDrop(pos, steps));
                 show(client, "drop", steps.drop());
             } else {
                 steps = steps.withDrop(OffsetSteps.AUTO_DROP);
-                show(client, "drop_auto", profile.grassDrop(pos, steps));
+                show(client, "drop_auto", grid.grassDrop(pos, steps));
             }
         } else if (move.getAxis().isVertical() && !hasVerticalOffset) {
             show(client, "fixed_y");
             return true;
         } else {
-            steps = steps.move(move);
+            steps = grid.move(steps, move);
             Object y = hasVerticalOffset ? steps.y() : "—";
             show(client, "position", steps.x(), y, steps.z());
         }

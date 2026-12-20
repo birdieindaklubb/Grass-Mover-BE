@@ -17,6 +17,8 @@
   "message.grassmoverbe.reset": "Cleared %s foliage offsets in this dimension.",
   "message.grassmoverbe.export": "Exported %s offsets to %s",
   "message.grassmoverbe.import": "Loaded %s offsets from %s",
+  "message.grassmoverbe.versionrange_current": "Bedrock offset range: %s",
+  "message.grassmoverbe.versionrange_set": "Selected Bedrock offset range %s.",
   "message.grassmoverbe.reload": "Reloaded GrassMoverBE file settings.",
   "message.grassmoverbe.failed": "GrassMoverBE: %s"
 }
